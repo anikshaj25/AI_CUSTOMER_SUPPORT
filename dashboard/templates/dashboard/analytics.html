@@ -1,0 +1,279 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+
+<style>
+    .chart-container {
+        position: relative;
+        width: 100%;
+        height: 280px;
+    }
+
+    @media (max-width: 768px) {
+        .chart-container {
+            height: 250px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2>Data Analytics</h2>
+
+        <a href="{% url 'export_analytics_csv' %}"
+           class="btn btn-success mb-3">
+            Download Analytics Report
+        </a>
+
+        <p class="text-muted">
+            Analyze customer support conversations and activity.
+        </p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Conversations</h6>
+                    <h3>{{ total_conversations }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Customer Queries</h6>
+                    <h3>{{ total_queries }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">AI Responses</h6>
+                    <h3>{{ total_ai_responses }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Customers</h6>
+                    <h3>{{ total_customers }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Analytics Charts -->
+    <div class="row g-4 mt-2">
+
+        <!-- Daily Conversation Trends -->
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="mb-3">
+                        Daily Conversation Trends
+                    </h5>
+
+                    <div class="chart-container">
+                        <canvas id="conversationChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Analysis -->
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="mb-3">
+                        Frequently Asked Questions
+                    </h5>
+
+                    <div class="chart-container">
+                        <canvas id="faqChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Activity -->
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="mb-3">
+                        Top 10 Customers by Conversations
+                    </h5>
+
+                    <div class="chart-container">
+                        <canvas id="customerChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Daily Conversation Data -->
+{{ daily_labels|json_script:"daily-labels" }}
+{{ daily_counts|json_script:"daily-counts" }}
+
+<!-- FAQ Data -->
+{{ faq_labels|json_script:"faq-labels" }}
+{{ faq_counts|json_script:"faq-counts" }}
+
+<!-- Customer Data -->
+{{ customer_labels|json_script:"customer-labels" }}
+{{ customer_counts|json_script:"customer-counts" }}
+
+<script>
+
+    // Daily Conversation Chart
+
+    const dailyLabels = JSON.parse(
+        document.getElementById("daily-labels").textContent
+    );
+
+    const dailyCounts = JSON.parse(
+        document.getElementById("daily-counts").textContent
+    );
+
+    new Chart(document.getElementById("conversationChart"), {
+
+        type: "line",
+
+        data: {
+            labels: dailyLabels,
+
+            datasets: [{
+                label: "Conversations",
+                data: dailyCounts,
+                borderWidth: 2,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+
+    // Frequently Asked Questions Chart
+
+    const faqLabels = JSON.parse(
+        document.getElementById("faq-labels").textContent
+    );
+
+    const faqCounts = JSON.parse(
+        document.getElementById("faq-counts").textContent
+    );
+
+    new Chart(document.getElementById("faqChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: faqLabels,
+
+            datasets: [{
+                label: "Number of Queries",
+                data: faqCounts,
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+
+    // Top 10 Customers Chart
+
+    const customerLabels = JSON.parse(
+        document.getElementById("customer-labels").textContent
+    );
+
+    const customerCounts = JSON.parse(
+        document.getElementById("customer-counts").textContent
+    );
+
+    new Chart(document.getElementById("customerChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: customerLabels,
+
+            datasets: [{
+                label: "Total Conversations",
+                data: customerCounts,
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+</script>
+
+{% endblock %}

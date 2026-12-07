@@ -1,0 +1,76 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Conversation Details | SupportAI{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+
+    <a href="{% url 'conversations_list' %}"
+       class="text-decoration-none">
+        ← Back to Conversations
+    </a>
+
+    <h4 class="fw-bold mt-3">Conversation Details</h4>
+
+    <p class="text-muted">
+        Session ID: {{ conversation.session_id }}
+    </p>
+
+    <p class="text-muted">
+        Created: {{ conversation.created_at|date:"d M Y, h:i A" }}
+    </p>
+
+</div>
+
+<div class="card dashboard-card">
+
+    <div class="card-header">
+        <h5>Chat History</h5>
+    </div>
+
+    <div class="card-body">
+
+        {% for message in messages %}
+
+        <div class="chat-history-message
+            {% if message.sender == 'user' %}
+                customer-chat
+            {% else %}
+                bot-chat
+            {% endif %}">
+
+            <div class="chat-history-content">
+
+                <strong>
+                    {% if message.sender == 'user' %}
+                        Customer
+                    {% else %}
+                        AI Assistant
+                    {% endif %}
+                </strong>
+
+                <p>{{ message.message|linebreaksbr }}</p>
+
+                <small>
+                    {{ message.created_at|date:"d M Y, h:i A" }}
+                </small>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p class="text-muted text-center">
+            No messages available in this conversation.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

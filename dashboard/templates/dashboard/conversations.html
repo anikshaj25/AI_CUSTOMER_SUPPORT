@@ -1,0 +1,97 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Conversations | SupportAI{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h4 class="fw-bold">Conversations</h4>
+    <p class="text-muted">
+        View and manage all customer support conversations.
+    </p>
+</div>
+
+<div class="card dashboard-card">
+
+    <div class="card-header d-flex justify-content-between">
+        <h5>All Conversations</h5>
+        <span class="badge bg-primary">
+            {{ conversations|length }} Sessions
+        </span>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Latest Message</th>
+                        <th>Total Messages</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for conversation in conversations %}
+
+                    <tr>
+
+                        <td>
+                            {{ conversation.session_id|truncatechars:13 }}
+                        </td>
+
+                        <td>
+                            {% with latest=conversation.recent_messages|first %}
+                                {% if latest %}
+                                    {{ latest.message|truncatechars:40 }}
+                                {% else %}
+                                    No messages
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+
+                        <td>
+                            {{ conversation.message_count }}
+                        </td>
+
+                        <td>
+                            {{ conversation.created_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'conversation_detail' conversation.session_id %}"
+                               class="btn btn-sm btn-primary">
+                                View
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No conversations found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

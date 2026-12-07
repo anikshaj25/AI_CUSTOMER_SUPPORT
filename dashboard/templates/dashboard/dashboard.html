@@ -1,0 +1,123 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Dashboard | SupportAI{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h4 class="fw-bold">Dashboard Overview</h4>
+    <p class="text-muted">Monitor your customer support activities.</p>
+</div>
+
+<!-- Summary Cards -->
+
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card summary-card">
+            <p>Total Conversations</p>
+            <h2>{{ total_conversations }}</h2>
+            <small>Stored chat sessions</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card summary-card">
+            <p>Customer Queries</p>
+            <h2>{{ total_queries }}</h2>
+            <small>Total user messages</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card summary-card">
+            <p>AI Responses</p>
+            <h2>{{ total_ai_responses }}</h2>
+            <small>Total bot messages</small>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card summary-card">
+            <p>Total Messages</p>
+            <h2>{{ total_messages }}</h2>
+            <small>Customer + AI messages</small>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Recent Activity -->
+
+
+<div class="card dashboard-card">
+
+    <div class="card-header">
+        <h5>Recent Conversations</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Latest Message</th>
+                        <th>Total Messages</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for conversation in recent_conversations %}
+
+                    <tr>
+                        <td>
+                            {{ conversation.session_id|truncatechars:13 }}
+                        </td>
+
+                        <td>
+                            {% if conversation.latest_message %}
+                                {{ conversation.latest_message.message|truncatechars:45 }}
+                            {% else %}
+                                No messages yet
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ conversation.message_count }}
+                        </td>
+
+                        <td>
+                            {{ conversation.created_at|date:"d M Y, h:i A" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No conversations available yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
